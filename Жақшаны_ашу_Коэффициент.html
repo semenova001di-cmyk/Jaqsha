@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Жақшаны ашу. Коэффициент</title>
+
+  <!-- QR-код генераторы -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <!-- KaTeX формулаларды жылдам көрсету үшін -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+
+      --pos-color: #16a34a;
+      --neg-color: #dc2626;
+      --var-color: #2563eb;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.48;
+      padding: 14px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Шапка */
+    header {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-title-block {
+      flex: 1 1 260px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      margin-top: 4px;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .circle-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .circle-btn:hover {
+      background: #e2e8f0;
+      transform: scale(1.05);
+    }
+
+    /* Навигациялық Табтар (12 бөлім) */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabs-nav::-webkit-scrollbar {
+      height: 6px;
+    }
+    .tabs-nav::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      background: white;
+      border: 2px solid #e2e8f0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      white-space: nowrap;
+      text-align: left;
+      transition: all 0.18s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tab-content.active {
+      display: flex;
+    }
+
+    /* Теория карточкалары */
+    .theory-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 18px 20px;
+      border-left: 6px solid var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .theory-card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .theory-card p {
+      font-size: 0.95rem;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .theory-card ul {
+      margin-left: 20px;
+      font-size: 0.94rem;
+    }
+    .theory-card li {
+      margin-bottom: 5px;
+    }
+
+    .cheat-sheet {
+      background: #eff6ff;
+      border: 1.5px dashed #93c5fd;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 0.94rem;
+    }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .cheat-item {
+      background: white;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* Тренажер және Дифференциация */
+    .trainer-section {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .diff-panel {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diff-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .diff-label {
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: #1e293b;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 8px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: white;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.16s;
+      user-select: none;
+    }
+    .chip-btn:hover { border-color: #94a3b8; }
+
+    .chip-btn.active[data-lvl="A"] {
+      background: #10b981;
+      border-color: #059669;
+      color: white;
+    }
+    .chip-btn.active[data-lvl="B"] {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: white;
+    }
+    .chip-btn.active[data-lvl="C"] {
+      background: #ef4444;
+      border-color: #dc2626;
+      color: white;
+    }
+    .chip-btn.active[data-cnt] {
+      background: var(--primary);
+      border-color: var(--primary-hover);
+      color: white;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+      transition: background 0.18s, transform 0.1s;
+      flex: 1 1 180px;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-check {
+      background: #059669;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);
+    }
+    .btn-check:hover { background: #047857; }
+
+    /* Тапсырма карточкалары */
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .task-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .task-card.card-ok {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    .task-card.card-err {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .task-expr {
+      font-size: 1.15rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1 1 300px;
+      flex-wrap: wrap;
+    }
+
+    .expr-text {
+      line-height: 1.6;
+    }
+
+    .task-hint-tag {
+      font-size: 0.78rem;
+      background: #e2e8f0;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .level-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: white;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .lvl-a { background: #10b981; }
+    .lvl-b { background: #f59e0b; }
+    .lvl-c { background: #ef4444; }
+
+    /* Енгізу өрісі және бөлшек конструкторы */
+    .answer-zone {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .answer-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mode-switch-btn {
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .mode-switch-btn:hover {
+      background: #dbeafe;
+    }
+
+    .sign-toggle-btn {
+      width: 38px;
+      height: 44px;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .sign-toggle-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .task-input {
+      width: 120px;
+      height: 44px;
+      font-size: 1.08rem;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      font-weight: 700;
+      background: white;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .task-input.alg-input {
+      width: 190px;
+      text-align: left;
+      padding: 0 12px;
+      font-family: 'Consolas', 'Segoe UI', monospace;
+    }
+    .task-input:focus { border-color: var(--primary); }
+
+    /* Алгебралық әріптер көмекші батырмалары */
+    .alg-keys {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .alg-key-btn {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 7px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #1e293b;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .alg-key-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* Визуалды аралас бөлшек үлгісі */
+    .frac-builder {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: white;
+      padding: 4px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .frac-whole {
+      width: 54px;
+      height: 46px;
+      font-size: 1.05rem;
+      text-align: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      font-weight: 700;
+      outline: none;
+    }
+    .frac-whole:focus { border-color: var(--primary); }
+
+    .frac-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .frac-part {
+      width: 62px;
+      height: 30px;
+      font-size: 0.98rem;
+      text-align: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-weight: 700;
+      outline: none;
+    }
+    .frac-part:focus { border-color: var(--primary); }
+
+    .frac-bar {
+      width: 66px;
+      height: 2.5px;
+      background: #1e293b;
+      border-radius: 2px;
+    }
+
+    .inp-ok {
+      border-color: #10b981 !important;
+      background: #dcfce7 !important;
+      color: #065f46 !important;
+    }
+    .inp-err {
+      border-color: #ef4444 !important;
+      background: #fee2e2 !important;
+      color: #991b1b !important;
+    }
+
+    /* Нәтиже және қателер кестесі */
+    .result-box {
+      display: none;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .result-score {
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .error-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .error-table th, .error-table td {
+      border: 1px solid #e2e8f0;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .error-table th {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    /* Брендинг */
+    .author-badge {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #334155;
+      background: #e2e8f0;
+      padding: 8px 18px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      margin: 4px auto 16px auto;
+      transition: background 0.2s;
+    }
+    .author-badge:hover { background: #cbd5e1; }
+
+    /* Модальды терезелер */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.55);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 14px;
+    }
+    .modal-content {
+      background: white;
+      padding: 22px;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-content h3 { margin-bottom: 10px; color: #0f172a; }
+    .modal-content p { font-size: 0.93rem; color: #334155; margin-bottom: 8px; }
+    .modal-close {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      float: right;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    .social-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .social-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .social-qr {
+      width: 78px;
+      height: 78px;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .social-info { flex-grow: 1; }
+    .social-title { font-weight: bold; font-size: 0.95rem; color: #1e293b; }
+    .social-desc { font-size: 0.82rem; color: #64748b; margin: 2px 0 8px 0; }
+    .social-link {
+      display: inline-block;
+      background: #3498db;
+      color: white;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 1.28rem; }
+      .task-card { flex-direction: column; align-items: stretch; }
+      .answer-zone { align-items: stretch; }
+      .task-input.alg-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-title-block">
+      <h1>Жақшаны ашу. Коэффициент</h1>
+      <p class="subtitle">Коэффициентті анықтау, өрнектерді ықшамдау және жақшаны ашу тренажері</p>
+    </div>
+
+    <div class="header-controls">
+      <button class="circle-btn" title="Көмек" onclick="toggleHelp(true)">?</button>
+      <button class="circle-btn" id="soundToggle" title="Дыбысты қосу/өшіру">🔊</button>
+      <button class="circle-btn" title="Байланыс" onclick="toggleSocials(true)">📱</button>
+    </div>
+  </header>
+
+  <!-- Навигациялық 12 Таб -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab(1)">1. Коэффициентті табу</button>
+    <button class="tab-btn" onclick="switchTab(2)">2. Теріс қосылғыштар</button>
+    <button class="tab-btn" onclick="switchTab(3)">3. «+» және «−» жақшалар</button>
+    <button class="tab-btn" onclick="switchTab(4)">4. Ықшамдау: Бүтін сандар</button>
+    <button class="tab-btn" onclick="switchTab(5)">5. Ықшамдау: Ондық бөлшек</button>
+    <button class="tab-btn" onclick="switchTab(6)">6. Ықшамдау: Жай бөлшек</button>
+    <button class="tab-btn" onclick="switchTab(7)">7. Бүтін + Ондық бөлшек</button>
+    <button class="tab-btn" onclick="switchTab(8)">8. Бүтін + Жай бөлшек</button>
+    <button class="tab-btn" onclick="switchTab(9)">9. Жай + Ондық бөлшек</button>
+    <button class="tab-btn" onclick="switchTab(10)">10. Оң санға көбейту</button>
+    <button class="tab-btn" onclick="switchTab(11)">11. Теріс санға көбейту</button>
+    <button class="tab-btn" onclick="switchTab(12)">12. Жалпы тренажер</button>
+  </div>
+
+  <!-- 1-ТАБ -->
+  <div class="tab-content active" id="tab1">
+    <div class="theory-card">
+      <h3>📌 1-бөлім: Өрнектің коэффициентін табу</h3>
+      <p>Бір немесе бірнеше әріптер мен санның көбейтіндісіндегі <b>сан көбейткіш</b> сол өрнектің <b>коэффициенті</b> деп аталады.</p>
+      <ul>
+        <li>$3ab \rightarrow$ коэффициенті: <b>$3$</b>; &nbsp; $-0,8mn \rightarrow$ коэффициенті: <b>$-0,8$</b>; &nbsp; $\dfrac{2}{7}k \rightarrow$ коэффициенті: <b>$\dfrac{2}{7}$</b>.</li>
+        <li><b>Есте сақтаңыз:</b> $xy = 1 \cdot xy$ (коэффициенті <b>$1$</b>), ал $-k = -1 \cdot k$ (коэффициенті <b>$-1$</b>).</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap1"></div>
+  </div>
+
+  <!-- 2-ТАБ -->
+  <div class="tab-content" id="tab2">
+    <div class="theory-card">
+      <h3>📌 2-бөлім: «+» таңбасы және теріс қосылғыштарды жақшасыз жазу</h3>
+      <p>Егер жақшаның алдында <b>«$+$»</b> таңбасы тұрса, жақшаны ашқанда жақша ішіндегі қосылғыштардың <b>өз таңбалары сақталады</b>:</p>
+      <ul>
+        <li><b>Мысал 1:</b> $m + (-n) + p + (-k) = m - n + p - k$.</li>
+        <li><b>Мысал 2:</b> $-0,6a + (-11b) + 3 = -0,6a - 11b + 3$.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap2"></div>
+  </div>
+
+  <!-- 3-ТАБ -->
+  <div class="tab-content" id="tab3">
+    <div class="theory-card">
+      <h3>📌 3-бөлім: «+» және «−» таңбалары бар жақшаларды ашу</h3>
+      <div class="cheat-sheet">
+        <div class="cheat-grid">
+          <div class="cheat-item"><b>«$+$» таңбасы:</b> таңбалар өзгермейді<br>$a + (b - c) = a + b - c$</div>
+          <div class="cheat-item"><b>«$-$» таңбасы:</b> барлық таңбалар қарама-қарсыға ауысады<br>$x - (-3 + y - z) = x + 3 - y + z$</div>
+        </div>
+      </div>
+    </div>
+    <div class="trainer-section" id="trainerWrap3"></div>
+  </div>
+
+  <!-- 4-ТАБ -->
+  <div class="tab-content" id="tab4">
+    <div class="theory-card">
+      <h3>📌 4-бөлім: Өрнекті ықшамдап, коэффициентін табу (Бүтін сандар)</h3>
+      <p>Алдымен барлық <b>сан көбейткіштерді</b> өзара көбейтіп, таңбасын анықтаңыз, содан кейін шыққан <b>коэффициентті</b> ғана жауап өрісіне жазыңыз.</p>
+      <ul>
+        <li><b>Мысал:</b> $3m \cdot (-8) = -24m \rightarrow$ коэффициенті: <b>$-24$</b>.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap4"></div>
+  </div>
+
+  <!-- 5-ТАБ -->
+  <div class="tab-content" id="tab5">
+    <div class="theory-card">
+      <h3>📌 5-бөлім: Өрнекті ықшамдап, коэффициентін табу (Ондық бөлшектер)</h3>
+      <p>Ондық бөлшектерді көбейткенде таңбалар ережесін ($-\cdot - = +$, $+\cdot - = -$) және үтірден кейінгі цифрлар санын мұқият ескеріңіз. Жауапқа <b>коэффициентін</b> жазыңыз.</p>
+      <ul>
+        <li><b>Мысал:</b> $-1,2a \cdot (-0,4b) = 0,48ab \rightarrow$ коэффициенті: <b>$0,48$</b>.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap5"></div>
+  </div>
+
+  <!-- 6-ТАБ -->
+  <div class="tab-content" id="tab6">
+    <div class="theory-card">
+      <h3>📌 6-бөлім: Өрнекті ықшамдап, коэффициентін табу (Жай бөлшектер)</h3>
+      <p>Жай бөлшектерді көбейткенде алдымен қысқартып алыңыз. Аралас сандарды бұрыс бөлшекке айналдырыңыз. Жауапқа <b>коэффициентін</b> жазыңыз.</p>
+      <ul>
+        <li><b>Мысал:</b> $-1\dfrac{2}{7}x \cdot \left(-\dfrac{1}{3}y\right) = \dfrac{9}{7} \cdot \dfrac{1}{3}xy = \dfrac{3}{7}xy \rightarrow$ коэффициенті: <b>$\dfrac{3}{7}$</b>.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap6"></div>
+  </div>
+
+  <!-- 7-ТАБ -->
+  <div class="tab-content" id="tab7">
+    <div class="theory-card">
+      <h3>📌 7-бөлім: Бүтін сандар мен ондық бөлшектер</h3>
+      <p>Бүтін сан мен ондық бөлшекті көбейтіп, өрнектің <b>коэффициентін</b> жазыңыз.</p>
+      <ul>
+        <li><b>Мысал:</b> $9a \cdot (-0,3) = -2,7a \rightarrow$ коэффициенті: <b>$-2,7$</b>.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap7"></div>
+  </div>
+
+  <!-- 8-ТАБ -->
+  <div class="tab-content" id="tab8">
+    <div class="theory-card">
+      <h3>📌 8-бөлім: Бүтін сандар мен жай бөлшектер</h3>
+      <p>Бүтін санды бөлшектің бөлімімен қысқартып, өрнектің <b>коэффициентін</b> табыңыз.</p>
+      <ul>
+        <li><b>Мысал:</b> $-\dfrac{2}{3}m \cdot (-6n) = 4mn \rightarrow$ коэффициенті: <b>$4$</b>.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap8"></div>
+  </div>
+
+  <!-- 9-ТАБ -->
+  <div class="tab-content" id="tab9">
+    <div class="theory-card">
+      <h3>📌 9-бөлім: Жай және ондық бөлшектер</h3>
+      <p>Ондық бөлшекті жай бөлшекке айналдырып (немесе керісінше), қысқарту арқылы көбейтіңіз және <b>коэффициентін</b> жазыңыз.</p>
+      <ul>
+        <li><b>Мысал:</b> $-4\dfrac{1}{6}a \cdot 0,6b = -\dfrac{25}{6} \cdot \dfrac{3}{5}ab = -\dfrac{5}{2}ab = -2,5ab$.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap9"></div>
+  </div>
+
+  <!-- 10-ТАБ -->
+  <div class="tab-content" id="tab10">
+    <div class="theory-card">
+      <h3>📌 10-бөлім: Жақшаны ашу — оң санға көбейту</h3>
+      <p>Көбейтудің үлестірімділік қасиеті: $c(a + b) = ca + cb$. Жақша алдында <b>оң сан</b> тұрғанда, ішіндегі қосылғыштардың <b>таңбасы өзгермейді</b>.</p>
+      <ul>
+        <li><b>Мысал:</b> $3(a - 1,7) = 3a - 5,1$.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap10"></div>
+  </div>
+
+  <!-- 11-ТАБ -->
+  <div class="tab-content" id="tab11">
+    <div class="theory-card">
+      <h3>📌 11-бөлім: Жақшаны ашу — теріс санға көбейту</h3>
+      <p><b>Маңызды ереже!</b> Жақша алдында <b>теріс сан</b> тұрса, жақша ішіндегі <b>әрбір қосылғыштың</b> таңбасы <b>қарама-қарсы таңбаға ауысады</b>:</p>
+      <ul>
+        <li><b>Мысал 1:</b> $-2(x - 0,9) = -2x + 1,8$.</li>
+        <li><b>Мысал 2:</b> $-3(1,6 + y) = -4,8 - 3y$.</li>
+      </ul>
+    </div>
+    <div class="trainer-section" id="trainerWrap11"></div>
+  </div>
+
+  <!-- 12-ТАБ -->
+  <div class="tab-content" id="tab12">
+    <div class="theory-card">
+      <h3>🏆 12-бөлім: Жалпы қорытынды тренажер (Барлық 11 санат)</h3>
+      <p>Бұл бөлімде алдыңғы <b>барлық 11 тақырыпшаның</b> (коэффициент табу, өрнектерді ықшамдау және барлық түрдегі жақшаны ашу) тапсырмалары теңдей араласып келеді.</p>
+    </div>
+    <div class="trainer-section" id="trainerWrap12"></div>
+  </div>
+
+  <!-- Брендинг -->
+  <div class="author-badge" onclick="toggleSocials(true)">
+    <span>👩‍🏫</span>
+    <span>Автор: Diana_S.B.</span>
+  </div>
+</div>
+
+<!-- Көмекші модальды терезесі -->
+<div class="modal" id="helpModal">
+  <div class="modal-content">
+    <h3>Көмекші 🤖</h3>
+    <p><b>1. Коэффициент табу (1 және 4–9 бөлімдер):</b></p>
+    <p>• Жауап өрісіне тек <b>санды</b> (коэффициентті) ғана жазыңыз. Бөлшек шықса, <b>«1½ Бөлшек»</b> батырмасын қолдануға болады.</p>
+    <hr style="margin: 10px 0; border: none; border-top: 1px solid #e2e8f0;">
+    <p><b>2. Жақшаны ашу (2, 3, 10, 11 бөлімдер):</b></p>
+    <p>• Жақшасыз ашылған өрнекті жазыңыз (мысалы: <code>-2x+1,8</code> немесе <code>a+b-c</code>).</p>
+    <p>• Телефоннан теру оңай болуы үшін өрістің астындағы <b>әріптер мен таңбалар батырмаларын</b> басуға болады.</p>
+    <button class="modal-close" onclick="toggleHelp(false)">Түсінікті!</button>
+  </div>
+</div>
+
+<!-- Байланыс модальды терезесі -->
+<div class="modal" id="socialModal">
+  <div class="modal-content">
+    <h3>Байланыс және Әлеуметтік желілер 📱</h3>
+    <div class="social-grid">
+      <div class="social-item">
+        <canvas class="social-qr" id="qrInsta1"></canvas>
+        <div class="social-info">
+          <p class="social-title">Instagram (Негізгі)</p>
+          <p class="social-desc">Жеке парақшам</p>
+          <a class="social-link" href="https://www.instagram.com/diane._____?igsh=MjFqeWl2NWtnazFv" target="_blank">Өту</a>
+        </div>
+      </div>
+      <div class="social-item">
+        <canvas class="social-qr" id="qrInsta2"></canvas>
+        <div class="social-info">
+          <p class="social-title">Instagram (Математика)</p>
+          <p class="social-desc">Қазақша материалдар</p>
+          <a class="social-link" href="https://www.instagram.com/diana_s.b_math_teacher?igsh=aHAxenN0eWV4cTZl" target="_blank" style="background:#2ecc71;">Өту</a>
+        </div>
+      </div>
+      <div class="social-item">
+        <canvas class="social-qr" id="qrYoutube"></canvas>
+        <div class="social-info">
+          <p class="social-title">YouTube Канал</p>
+          <p class="social-desc">Видеосабақтар</p>
+          <a class="social-link" href="https://youtube.com/@dianasemenova-e3q?si=xY_-dsDHnZ_BRKDE" target="_blank" style="background:#e74c3c;">Өту</a>
+        </div>
+      </div>
+    </div>
+    <button class="modal-close" onclick="toggleSocials(false)">Жабу</button>
+  </div>
+</div>
+
+<script>
+  function renderMath(el = document.body) {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  }
+
+  // Дыбыс
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function playSound(type) {
+    if (!soundEnabled) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'success') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.28);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.28);
+    } else {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(185, audioCtx.currentTime);
+      osc.frequency.linearRampToValueAtTime(115, audioCtx.currentTime + 0.2);
+      gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.24);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.24);
+    }
+  }
+
+  document.getElementById('soundToggle').addEventListener('click', (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? '🔊' : '🔇';
+  });
+
+  function toggleHelp(show) {
+    document.getElementById('helpModal').style.display = show ? 'flex' : 'none';
+    if (show) renderMath(document.getElementById('helpModal'));
+  }
+
+  function toggleSocials(show) {
+    document.getElementById('socialModal').style.display = show ? 'flex' : 'none';
+    if (show) {
+      new QRious({ element: document.getElementById('qrInsta1'), value: 'https://www.instagram.com/diane._____?igsh=MjFqeWl2NWtnazFv', size: 160 });
+      new QRious({ element: document.getElementById('qrInsta2'), value: 'https://www.instagram.com/diana_s.b_math_teacher?igsh=aHAxenN0eWV4cTZl', size: 160 });
+      new QRious({ element: document.getElementById('qrYoutube'), value: 'https://youtube.com/@dianasemenova-e3q?si=xY_-dsDHnZ_BRKDE', size: 160 });
+    }
+  }
+
+  function switchTab(num) {
+    document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === (num - 1));
+    });
+    document.querySelectorAll('.tab-content').forEach((cnt, idx) => {
+      cnt.classList.toggle('active', idx === (num - 1));
+    });
+    renderMath(document.getElementById(`tab${num}`));
+  }
+
+  // Дәл бөлшектер математикасы
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b !== 0) {
+      let t = b;
+      b = a % b;
+      a = t;
+    }
+    return a || 1;
+  }
+
+  function makeFrac(n, d = 1) {
+    if (d < 0) { n = -n; d = -d; }
+    if (n === 0) return { n: 0, d: 1 };
+    const g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  }
+
+  function mulFrac(a, b) { return makeFrac(a.n * b.n, a.d * b.d); }
+  function fracToFloat(f) { return f.n / f.d; }
+
+  function fracToLatex(f, preferDecimal = false) {
+    if (f.d === 1) return `${f.n}`;
+    if (preferDecimal) {
+      const val = f.n / f.d;
+      const rounded = Math.round(val * 10000) / 10000;
+      if (Math.abs(val - rounded) < 1e-9) {
+        return `${rounded}`.replace('.', ',');
+      }
+    }
+    const sign = f.n < 0 ? '-' : '';
+    const absN = Math.abs(f.n);
+    if (absN > f.d) {
+      const whole = Math.floor(absN / f.d);
+      const rem = absN % f.d;
+      return `${sign}${whole}\\frac{${rem}}{${f.d}}`;
+    }
+    return `${sign}\\frac{${absN}}{${f.d}}`;
+  }
+
+  function fmtDec(val) {
+    const r = Math.round(val * 1000) / 1000;
+    return `${r}`.replace('.', ',');
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  // Өрнектерді табиғи математикалық түрде құрастыру көмекшісі
+  // terms: [{ coeff: number (or frac), vars: string, isFrac?: bool }]
+  function formatTermsToLatex(terms) {
+    let out = '';
+    terms.forEach((t, idx) => {
+      let c = t.coeff;
+      let sign = '';
+      if (t.isFrac) {
+        const isNeg = c.n < 0;
+        const absF = makeFrac(Math.abs(c.n), c.d);
+        if (idx === 0) sign = isNeg ? '-' : '';
+        else sign = isNeg ? ' - ' : ' + ';
+        if (t.vars && absF.n === 1 && absF.d === 1) {
+          out += `${sign}${t.vars}`;
+        } else {
+          out += `${sign}${fracToLatex(absF, false)}${t.vars}`;
+        }
+      } else {
+        const isNeg = c < 0;
+        const absC = Math.abs(c);
+        if (idx === 0) sign = isNeg ? '-' : '';
+        else sign = isNeg ? ' - ' : ' + ';
+        if (t.vars && Math.abs(absC - 1) < 1e-9) {
+          out += `${sign}${t.vars}`;
+        } else {
+          out += `${sign}${fmtDec(absC)}${t.vars}`;
+        }
+      }
+    });
+    return out;
+  }
+
+  // Алгебралық жауапты нормализациялау (бос орындар, үтір/нүкте, +1x -> x)
+  function normalizeAlgExpr(str) {
+    let s = str.toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/,/g, '.')
+      .replace(/−/g, '-')
+      .replace(/\*/g, '');
+    if (!s) return '';
+    if (s.startsWith('+')) s = s.slice(1);
+    // 1x -> x (бірақ 11x немесе 0.1x емес!)
+    s = s.replace(/(^|[+-])1([a-z])/g, '$1$2');
+    // Бүтін сандардың соңындағы .0 алып тастау (мысалы 2.0 -> 2)
+    s = s.replace(/(\d+)\.0(?![0-9])/g, '$1');
+    return s;
+  }
+
+  // Әріп батырмасын басқанда өріске қосу
+  function insertAlgToken(cardKey, token) {
+    const inp = document.getElementById(`inp_${cardKey}`);
+    if (!inp) return;
+    const start = inp.selectionStart || inp.value.length;
+    const end = inp.selectionEnd || inp.value.length;
+    const val = inp.value;
+    inp.value = val.slice(0, start) + token + val.slice(end);
+    inp.focus();
+    inp.setSelectionRange(start + token.length, start + token.length);
+  }
+
+  // Таңбаны ауыстыру батырмасы (±)
+  function toggleCardSign(cardKey) {
+    const mode = inputModes[cardKey] || 'single';
+    if (mode === 'single') {
+      const inp = document.getElementById(`inp_${cardKey}`);
+      if (!inp) return;
+      let val = inp.value.trim();
+      if (val.startsWith('-')) inp.value = val.slice(1);
+      else if (val.startsWith('+')) inp.value = '-' + val.slice(1);
+      else inp.value = '-' + val;
+      inp.focus();
+    } else {
+      const wInp = document.getElementById(`whole_${cardKey}`);
+      const nInp = document.getElementById(`num_${cardKey}`);
+      if (wInp && wInp.value.trim() !== '') {
+        let v = wInp.value.trim();
+        wInp.value = v.startsWith('-') ? v.slice(1) : '-' + v;
+        wInp.focus();
+      } else if (nInp) {
+        let v = nInp.value.trim();
+        nInp.value = v.startsWith('-') ? v.slice(1) : '-' + v;
+        nInp.focus();
+      }
+    }
+  }
+
+  // Бір жолды сан мен визуалды бөлшек арасында ауысу
+  let inputModes = {};
+  function toggleAnswerMode(cardKey) {
+    const current = inputModes[cardKey] || 'single';
+    const next = current === 'single' ? 'frac' : 'single';
+    inputModes[cardKey] = next;
+
+    const singleWrap = document.getElementById(`singleWrap_${cardKey}`);
+    const fracWrap = document.getElementById(`fracWrap_${cardKey}`);
+    const btn = document.getElementById(`modeBtn_${cardKey}`);
+
+    if (next === 'frac') {
+      singleWrap.style.display = 'none';
+      fracWrap.style.display = 'inline-flex';
+      btn.innerHTML = '1,5 Сан';
+      document.getElementById(`whole_${cardKey}`).focus();
+    } else {
+      fracWrap.style.display = 'none';
+      singleWrap.style.display = 'inline-flex';
+      btn.innerHTML = '1½ Бөлшек';
+      document.getElementById(`inp_${cardKey}`).focus();
+    }
+  }
+
+  // Дифференциация панелін құру
+  function buildTrainerUI(tabNum) {
+    const wrap = document.getElementById(`trainerWrap${tabNum}`);
+    wrap.innerHTML = `
+      <div class="diff-panel">
+        <div class="diff-row">
+          <span class="diff-label">Деңгейлер:</span>
+          <div class="chip-group" id="lvlChips_${tabNum}">
+            <button class="chip-btn active" data-lvl="A">A — Базалық</button>
+            <button class="chip-btn active" data-lvl="B">B — Орташа</button>
+            <button class="chip-btn" data-lvl="C">C — Күрделі</button>
+          </div>
+        </div>
+        <div class="diff-row">
+          <span class="diff-label">Есептер саны:</span>
+          <div class="chip-group" id="cntChips_${tabNum}">
+            <button class="chip-btn active" data-cnt="10">10</button>
+            <button class="chip-btn" data-cnt="15">15</button>
+            <button class="chip-btn" data-cnt="20">20</button>
+            <button class="chip-btn" data-cnt="30">30</button>
+          </div>
+        </div>
+        <div class="action-bar">
+          <button class="btn" onclick="generateTab(${tabNum})">Жаңа есептер 🔄</button>
+          <button class="btn btn-check" onclick="checkTab(${tabNum})">Тексеру ✨</button>
+        </div>
+      </div>
+      <div class="tasks-list" id="containerTab${tabNum}"></div>
+      <div class="result-box" id="resultBox_${tabNum}">
+        <div class="result-score" id="scoreText_${tabNum}"></div>
+        <div id="errorWrap_${tabNum}"></div>
+      </div>
+    `;
+
+    setupChipGroup(`lvlChips_${tabNum}`, true, () => generateTab(tabNum));
+    setupChipGroup(`cntChips_${tabNum}`, false, () => generateTab(tabNum));
+  }
+
+  function setupChipGroup(containerId, multiSelect, onChange) {
+    const container = document.getElementById(containerId);
+    const chips = container.querySelectorAll('.chip-btn');
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (multiSelect) {
+          const activeCount = container.querySelectorAll('.chip-btn.active').length;
+          if (chip.classList.contains('active') && activeCount === 1) return;
+          chip.classList.toggle('active');
+        } else {
+          chips.forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+        }
+        if (onChange) onChange();
+      });
+    });
+  }
+
+  // ==================== ГЕНЕРАТОРЛАР (1–11 ТАБТАР) ====================
+
+  // 1-таб: Коэффициентті табу (№659 үлгісі)
+  function genCoeffFindTask(lvl) {
+    const varsA = ['a', 'b', 'k', 'm', 'n', 'x', 'y'];
+    const varsB = ['ab', 'mn', 'xy', 'kl', 'cd', 'mnk', 'abc'];
+
+    if (lvl === 'A') {
+      const v = pick(varsA);
+      const t = randInt(1, 3);
+      if (t === 1) {
+        let c = randInt(2, 15);
+        if (Math.random() > 0.45) c = -c;
+        return {
+          type: 'num',
+          hasFracSwitch: false,
+          hint: 'Коэффициенті',
+          key: `cfA1_${c}_${v}`,
+          html: `$${c}${v}$`,
+          ans: makeFrac(c, 1),
+          preferDecimal: true
+        };
+      }
+      if (t === 2) {
+        let d = pick([0.4, 0.8, 1.6, 2.3, 3.5, 4.2, 5.1]);
+        if (Math.random() > 0.45) d = -d;
+        return {
+          type: 'num',
+          hasFracSwitch: false,
+          hint: 'Коэффициенті',
+          key: `cfA2_${d}_${v}`,
+          html: `$${fmtDec(d)}${v}$`,
+          ans: makeFrac(Math.round(d * 10), 10),
+          preferDecimal: true
+        };
+      }
+      const f = pick([makeFrac(2, 7), makeFrac(3, 5), makeFrac(4, 9), makeFrac(1, 6), makeFrac(5, 8)]);
+      const fs = Math.random() > 0.45 ? makeFrac(-f.n, f.d) : f;
+      return {
+        type: 'num',
+        hasFracSwitch: true,
+        hint: 'Коэффициенті',
+        key: `cfA3_${fs.n}_${fs.d}_${v}`,
+        html: `$${fracToLatex(fs)}${v}$`,
+        ans: fs,
+        preferDecimal: false
+      };
+    }
+
+    if (lvl === 'B') {
+      const v = pick(varsB);
+      if (Math.random() > 0.5) {
+        let c = randInt(2, 12);
+        if (Math.random() > 0.4) c = -c;
+        return {
+          type: 'num',
+          hasFracSwitch: false,
+          hint: 'Коэффициенті',
+          key: `cfB1_${c}_${v}`,
+          html: `$${c}${v}$`,
+          ans: makeFrac(c, 1),
+          preferDecimal: true
+        };
+      } else {
+        let d = pick([0.8, 1.6, 2.5, 3.4, 0.75, 1.25]);
+        if (Math.random() > 0.4) d = -d;
+        return {
+          type: 'num',
+          hasFracSwitch: false,
+          hint: 'Коэффициенті',
+          key: `cfB2_${d}_${v}`,
+          html: `$${fmtDec(d)}${v}$`,
+          ans: makeFrac(Math.round(d * 100), 100),
+          preferDecimal: true
+        };
+      }
+    }
+
+    // C деңгейі: жасырын 1 және -1 (xy, -k, -abc) немесе аралас сан коэффициент (-1 2/7 x)
+    if (Math.random() > 0.35) {
+      const v = pick(['xy', 'k', 'abc', 'mn', 'a', 'xyz']);
+      const sign = Math.random() > 0.5 ? -1 : 1;
+      const expr = sign === -1 ? `-${v}` : `${v}`;
+      return {
+        type: 'num',
+        hasFracSwitch: false,
+        hint: 'Коэффициенті',
+        key: `cfC1_${sign}_${v}`,
+        html: `$${expr}$`,
+        ans: makeFrac(sign, 1),
+        preferDecimal: true
+      };
+    } else {
+      const v = pick(['x', 'ab', 'mn', 'k']);
+      const f = pick([makeFrac(9, 7), makeFrac(7, 4), makeFrac(8, 5), makeFrac(11, 6)]);
+      const fs = Math.random() > 0.4 ? makeFrac(-f.n, f.d) : f;
+      return {
+        type: 'num',
+        hasFracSwitch: true,
+        hint: 'Коэффициенті',
+        key: `cfC2_${fs.n}_${fs.d}_${v}`,
+        html: `$${fracToLatex(fs)}${v}$`,
+        ans: fs,
+        preferDecimal: false
+      };
+    }
+  }
+
+  // 2-таб: Теріс қосылғыштарды жақшасыз жазу (№637 үлгісі)
+  function genPlusNegBracketTask(lvl) {
+    const sets = [
+      ['m', 'n', 'p', 'k'],
+      ['x', 'y', 'z', 't'],
+      ['a', 'b', 'c', 'd']
+    ];
+    const vars = pick(sets);
+
+    if (lvl === 'A') {
+      const s1 = Math.random() > 0.5 ? -1 : 1;
+      const v1 = vars[0];
+      const v2 = vars[1];
+      const c2 = Math.random() > 0.5 ? 1 : randInt(2, 7);
+      const expr = `${s1 === -1 ? '-' : ''}${v1} + (-${c2 === 1 ? '' : c2}${v2})`;
+      const ans = formatTermsToLatex([
+        { coeff: s1, vars: v1 },
+        { coeff: -c2, vars: v2 }
+      ]);
+      return {
+        type: 'alg',
+        letters: [v1, v2],
+        hint: 'Жақшасыз жазыңыз',
+        key: `pnA_${s1}_${c2}_${v1}_${v2}`,
+        html: `$${expr}$`,
+        ansLatex: `$${ans}$`,
+        ansNorm: normalizeAlgExpr(ans)
+      };
+    }
+
+    if (lvl === 'B') {
+      // №637 (1, 2, 4): m + (-n) + p + (-k) немесе -x + (-y) + (-z)
+      if (Math.random() > 0.5) {
+        const expr = `${vars[0]} + (-${vars[1]}) + ${vars[2]} + (-${vars[3]})`;
+        const ans = `${vars[0]} - ${vars[1]} + ${vars[2]} - ${vars[3]}`;
+        return {
+          type: 'alg',
+          letters: [vars[0], vars[1], vars[2], vars[3]],
+          hint: 'Жақшасыз жазыңыз',
+          key: `pnB1_${vars.join('')}`,
+          html: `$${expr}$`,
+          ansLatex: `$${ans}$`,
+          ansNorm: normalizeAlgExpr(ans)
+        };
+      } else {
+        const k = randInt(3, 12);
+        const expr = `-${vars[0]} + (-${vars[1]}) + (-${k})`;
+        const ans = `-${vars[0]} - ${vars[1]} - ${k}`;
+        return {
+          type: 'alg',
+          letters: [vars[0], vars[1]],
+          hint: 'Жақшасыз жазыңыз',
+          key: `pnB2_${vars[0]}_${vars[1]}_${k}`,
+          html: `$${expr}$`,
+          ansLatex: `$${ans}$`,
+          ansNorm: normalizeAlgExpr(ans)
+        };
+      }
+    }
+
+    // C деңгейі: №637 (3, 5, 6): -0,6a + (-11b) + 3 немесе 9a + (-2b) + (-5c)
+    if (Math.random() > 0.5) {
+      const d = pick([0.6, 1.4, 2.5, 3.2]);
+      const b = randInt(2, 12);
+      const c = randInt(2, 9);
+      const expr = `-${fmtDec(d)}a + (-${b}b) + ${c}`;
+      const ans = `-${fmtDec(d)}a - ${b}b + ${c}`;
+      return {
+        type: 'alg',
+        letters: ['a', 'b'],
+        hint: 'Жақшасыз жазыңыз',
+        key: `pnC1_${d}_${b}_${c}`,
+        html: `$${expr}$`,
+        ansLatex: `$${ans}$`,
+        ansNorm: normalizeAlgExpr(ans)
+      };
+    } else {
+      const c1 = randInt(2, 9);
+      const c2 = randInt(2, 8);
+      const c3 = randInt(2, 8);
+      const expr = `${c1}a + (-${c2}b) + (-${c3}c)`;
+      const ans = `${c1}a - ${c2}b - ${c3}c`;
+      return {
+        type: 'alg',
+        letters: ['a', 'b', 'c'],
+        hint: 'Жақшасыз жазыңыз',
+        key: `pnC2_${c1}_${c2}_${c3}`,
+        html: `$${expr}$`,
+        ansLatex: `$${ans}$`,
+        ansNorm: normalizeAlgExpr(ans)
+      };
+    }
+  }
+
+  // 3-таб: «+» және «-» таңбалары бар жақшаларды ашу (№661 үлгісі)
+  function genSignBracketTask(lvl) {
+    const sets = [['a', 'b', 'c', 'd'], ['x', 'y', 'z'], ['m', 'n', 'k']];
+    const vars = pick(sets);
+
+    if (lvl === 'A') {
+      // Плюс таңбасы: a + (b - c) немесе m + (8 + n)
+      const isSub = Math.random() > 0.4;
+      const op = isSub ? '-' : '+';
+      const expr = `${vars[0]} + (${vars[1]} ${op} ${vars[2]})`;
+      const ans = `${vars[0]} + ${vars[1]} ${op} ${vars[2]}`;
+      return {
+        type: 'alg',
+        letters: [vars[0], vars[1], vars[2]],
+        hint: 'Жақшаны ашыңыз',
+        key: `sbA_${vars[0]}_${vars[1]}_${vars[2]}_${op}`,
+        html: `$${expr}$`,
+        ansLatex: `$${ans}$`,
+        ansNorm: normalizeAlgExpr(ans)
+      };
+    }
+
+    if (lvl === 'B') {
+      // Минус таңбасы, 2 қосылғыш: x - (y + 2) немесе m - (-n - k)
+      if (Math.random() > 0.5) {
+        const k = randInt(2, 9);
+        const expr = `${vars[0]} - (${vars[1]} + ${k})`;
+        const ans = `${vars[0]} - ${vars[1]} - ${k}`;
+        return {
+          type: 'alg',
+          letters: [vars[0], vars[1]],
+          hint: 'Жақшаны ашыңыз',
+          key: `sbB1_${vars[0]}_${vars[1]}_${k}`,
+          html: `$${expr}$`,
+          ansLatex: `$${ans}$`,
+          ansNorm: normalizeAlgExpr(ans)
+        };
+      } else {
+        const expr = `${vars[0]} - (-${vars[1]} - ${vars[2]})`;
+        const ans = `${vars[0]} + ${vars[1]} + ${vars[2]}`;
+        return {
+          type: 'alg',
+          letters: [vars[0], vars[1], vars[2]],
+          hint: 'Жақшаны ашыңыз',
+          key: `sbB2_${vars[0]}_${vars[1]}_${vars[2]}`,
+          html: `$${expr}$`,
+          ansLatex: `$${ans}$`,
+          ansNorm: normalizeAlgExpr(ans)
+        };
+      }
+    }
+
+    // C деңгейі: 3 қосылғышты жақшаны минус таңбасымен ашу (№661 4, 5, 7, 9)
+    const pattern = randInt(1, 3);
+    if (pattern === 1) {
+      const k = randInt(3, 12);
+      const expr = `${k} - (a + b + c)`;
+      const ans = `${k} - a - b - c`;
+      return {
+        type: 'alg',
+        letters: ['a', 'b', 'c'],
+        hint: 'Жақшаны ашыңыз',
+        key: `sbC1_${k}`,
+        html: `$${expr}$`,
+        ansLatex: `$${ans}$`,
+        ansNorm: normalizeAlgExpr(ans)
+      };
+    }
+    if (pattern === 2) {
+      const k = randInt(2, 8);
+      const expr = `x - (-${k} + y - z)`;
+      const ans = `x + ${k} - y + z`;
+      return {
+        type: 'alg',
+        letters: ['x', 'y', 'z'],
+        hint: 'Жақшаны ашыңыз',
+        key: `sbC2_${k}`,
+        html: `$${expr}$`,
+        ansLatex: `$${ans}$`,
+        ansNorm: normalizeAlgExpr(ans)
+      };
+    }
+    const expr = `a - (b - c + d)`;
+    const ans = `a - b + c - d`;
+    return {
+      type: 'alg',
+      letters: ['a', 'b', 'c', 'd'],
+      hint: 'Жақшаны ашыңыз',
+      key: `sbC3`,
+      html: `$${expr}$`,
+      ansLatex: `$${ans}$`,
+      ansNorm: normalizeAlgExpr(ans)
+    };
+  }
+
+  // 4–9 табтар: Өрнекті ықшамдап, коэффициентін табу (№663 үлгісі)
+  function genSimplifyCoeffTask(tabNum, lvl) {
+    // 4: Бүтін, 5: Ондық, 6: Жай бөлшек, 7: Бүтін + Ондық, 8: Бүтін + Жай, 9: Жай + Ондық
+    const varPairs = [['m', 'n'], ['a', 'b'], ['x', 'y'], ['k', 'p']];
+    const [v1, v2] = pick(varPairs);
+
+    const wrapNeg = (latexStr, isNeg) => isNeg ? `\\left(${latexStr}\\right)` : latexStr;
+
+    if (tabNum === 4) {
+      // Бүтін сандар
+      let c1 = randInt(2, 9) * (Math.random() > 0.45 ? -1 : 1);
+      let c2 = randInt(2, 9) * (Math.random() > 0.45 ? -1 : 1);
+      if (lvl === 'A') {
+        const expr = `$${c1}${v1} \\cdot ${wrapNeg(c2, c2 < 0)}$`;
+        return {
+          type: 'num', hasFracSwitch: false, hint: 'Коэффициенті',
+          key: `s4A_${c1}_${c2}_${v1}`, html: expr, ans: makeFrac(c1 * c2, 1), preferDecimal: true
+        };
+      }
+      if (lvl === 'B') {
+        const expr = `$${c1}${v1} \\cdot ${wrapNeg(`${c2}${v2}`, c2 < 0)}$`;
+        return {
+          type: 'num', hasFracSwitch: false, hint: 'Коэффициенті',
+          key: `s4B_${c1}_${c2}_${v1}_${v2}`, html: expr, ans: makeFrac(c1 * c2, 1), preferDecimal: true
+        };
+      }
+      let c3 = randInt(2, 5) * (Math.random() > 0.5 ? -1 : 1);
+      const expr = `$${c1}a \\cdot ${wrapNeg(`${c2}b`, c2 < 0)} \\cdot ${wrapNeg(`${c3}c`, c3 < 0)}$`;
+      return {
+        type: 'num', hasFracSwitch: false, hint: 'Коэффициенті',
+        key: `s4C_${c1}_${c2}_${c3}`, html: expr, ans: makeFrac(c1 * c2 * c3, 1), preferDecimal: true
+      };
+    }
+
+    if (tabNum === 5) {
+      // Ондық бөлшектер
+      const decs = [0.2, 0.4, 0.5, 0.8, 1.2, 1.5, 2.5, 0.3, 0.6];
+      let d1 = pick(decs) * (Math.random() > 0.45 ? -1 : 1);
+      let d2 = pick(decs) * (Math.random() > 0.45 ? -1 : 1);
+      const prod = Math.round(d1 * d2 * 10000) / 10000;
+      const ans = makeFrac(Math.round(prod * 1000), 1000);
+      if (lvl === 'A') {
+        const expr = `$${fmtDec(d1)}${v1} \\cdot ${wrapNeg(fmtDec(d2), d2 < 0)}$`;
+        return {
+          type: 'num', hasFracSwitch: false, hint: 'Коэффициенті',
+          key: `s5A_${d1}_${d2}_${v1}`, html: expr, ans, preferDecimal: true
+        };
+      }
+      const expr = `$${fmtDec(d1)}${v1} \\cdot ${wrapNeg(`${fmtDec(d2)}${v2}`, d2 < 0)}$`;
+      return {
+        type: 'num', hasFracSwitch: false, hint: 'Коэффициенті',
+        key: `s5B_${d1}_${d2}_${v1}_${v2}`, html: expr, ans, preferDecimal: true
+      };
+    }
+
+    if (tabNum === 6) {
+      // Жай бөлшектер (№663 9 үлгісі: -1 2/7 x * (-1/3 y))
+      const fracs = [
+        makeFrac(2, 3), makeFrac(3, 4), makeFrac(4, 5), makeFrac(5, 6),
+        makeFrac(9, 7), makeFrac(7, 4), makeFrac(8, 3), makeFrac(1, 3), makeFrac(1, 2)
+      ];
+      let f1 = pick(fracs);
+      let f2 = pick(fracs);
+      if (Math.random() > 0.4) f1 = makeFrac(-f1.n, f1.d);
+      if (Math.random() > 0.4) f2 = makeFrac(-f2.n, f2.d);
+      const ans = mulFrac(f1, f2);
+      const expr = lvl === 'A'
+        ? `$${fracToLatex(f1)}${v1} \\cdot ${wrapNeg(fracToLatex(f2), f2.n < 0)}$`
+        : `$${fracToLatex(f1)}${v1} \\cdot ${wrapNeg(`${fracToLatex(f2)}${v2}`, f2.n < 0)}$`;
+      return {
+        type: 'num', hasFracSwitch: true, hint: 'Коэффициенті',
+        key: `s6_${lvl}_${f1.n}_${f1.d}_${f2.n}_${f2.d}_${v1}_${v2}`,
+        html: expr, ans, preferDecimal: false
+      };
+    }
+
+    if (tabNum === 7) {
+      // Бүтін және ондық бөлшектер (№663 2, 4, 5, 7, 8 үлгілері)
+      let c = randInt(2, 9) * (Math.random() > 0.45 ? -1 : 1);
+      let d = pick([0.3, 0.4, 0.8, 1.2, 3.4, 5.2, 2.5, 1.5]) * (Math.random() > 0.45 ? -1 : 1);
+      const prod = Math.round(c * d * 100) / 100;
+      const ans = makeFrac(Math.round(prod * 100), 100);
+      const expr = lvl === 'A'
+        ? `$${c}${v1} \\cdot ${wrapNeg(fmtDec(d), d < 0)}$`
+        : `$${fmtDec(d)}${v1} \\cdot ${wrapNeg(`${c}${v2}`, c < 0)}$`;
+      return {
+        type: 'num', hasFracSwitch: false, hint: 'Коэффициенті',
+        key: `s7_${lvl}_${c}_${d}_${v1}_${v2}`, html: expr, ans, preferDecimal: true
+      };
+    }
+
+    if (tabNum === 8) {
+      // Бүтін және жай бөлшектер (№663 3 үлгісі: -2/3 m * (-6n))
+      const fPool = [makeFrac(2, 3), makeFrac(3, 4), makeFrac(2, 5), makeFrac(5, 6), makeFrac(3, 8), makeFrac(7, 4)];
+      let f = pick(fPool);
+      if (Math.random() > 0.45) f = makeFrac(-f.n, f.d);
+      const mult = lvl === 'C' ? (f.d + 1) : (f.d * randInt(1, 3));
+      const c = mult * (Math.random() > 0.45 ? -1 : 1);
+      const ans = mulFrac(f, makeFrac(c, 1));
+      const expr = lvl === 'A'
+        ? `$${fracToLatex(f)}${v1} \\cdot ${wrapNeg(c, c < 0)}$`
+        : `$${fracToLatex(f)}${v1} \\cdot ${wrapNeg(`${c}${v2}`, c < 0)}$`;
+      return {
+        type: 'num', hasFracSwitch: true, hint: 'Коэффициенті',
+        key: `s8_${lvl}_${f.n}_${f.d}_${c}_${v1}_${v2}`, html: expr, ans, preferDecimal: ans.d === 1
+      };
+    }
+
+    // 9-таб: Жай және ондық бөлшектер (№663 6 үлгісі: -4 1/6 a * 0,6b)
+    const pairs = [
+      { f: makeFrac(25, 6), d: 0.6 },  // 25/6 * 3/5 = 5/2
+      { f: makeFrac(3, 4), d: 0.8 },   // 3/4 * 4/5 = 3/5
+      { f: makeFrac(5, 2), d: 0.4 },   // 5/2 * 2/5 = 1
+      { f: makeFrac(3, 5), d: 2.5 },   // 3/5 * 5/2 = 3/2
+      { f: makeFrac(7, 4), d: 1.2 },   // 7/4 * 6/5 = 21/10
+      { f: makeFrac(5, 6), d: 1.8 }    // 5/6 * 9/5 = 3/2
+    ];
+    const p = pick(pairs);
+    let f = Math.random() > 0.45 ? makeFrac(-p.f.n, p.f.d) : p.f;
+    let d = Math.random() > 0.45 ? -p.d : p.d;
+    const dFrac = makeFrac(Math.round(d * 10), 10);
+    const ans = mulFrac(f, dFrac);
+    const expr = lvl === 'A'
+      ? `$${fracToLatex(f)}${v1} \\cdot ${wrapNeg(fmtDec(d), d < 0)}$`
+      : `$${fracToLatex(f)}${v1} \\cdot ${wrapNeg(`${fmtDec(d)}${v2}`, d < 0)}$`;
+    return {
+      type: 'num', hasFracSwitch: true, hint: 'Коэффициенті',
+      key: `s9_${lvl}_${f.n}_${f.d}_${d}_${v1}_${v2}`, html: expr, ans, preferDecimal: false
+    };
+  }
+
+  // 10 және 11-таб: Көбейткішпен жақшаны ашу (№660 үлгісі: 10 — оң сан, 11 — теріс сан)
+  function genDistributiveTask(isNegMult, lvl) {
+    const sign = isNegMult ? -1 : 1;
+    const varPool = ['a', 'x', 'y', 'b', 'm', 'n'];
+
+    if (lvl === 'A') {
+      // Бүтін сандар: 3(a - 4) немесе -4(x + y)
+      const k = sign * randInt(2, 7);
+      if (Math.random() > 0.4) {
+        const v = pick(varPool);
+        const c = randInt(2, 9);
+        const isSub = Math.random() > 0.5;
+        const op = isSub ? '-' : '+';
+        const c2 = isSub ? -c : c;
+        const expr = `${k}(${v} ${op} ${c})`;
+        const ans = formatTermsToLatex([
+          { coeff: k, vars: v },
+          { coeff: k * c2, vars: '' }
+        ]);
+        return {
+          type: 'alg', letters: [v], hint: 'Жақшаны ашыңыз',
+          key: `distA1_${k}_${v}_${c2}`, html: `$${expr}$`,
+          ansLatex: `$${ans}$`, ansNorm: normalizeAlgExpr(ans)
+        };
+      } else {
+        const v1 = 'x', v2 = 'y';
+        const isSub = Math.random() > 0.5;
+        const op = isSub ? '-' : '+';
+        const c2 = isSub ? -1 : 1;
+        const expr = `${k}(${v1} ${op} ${v2})`;
+        const ans = formatTermsToLatex([
+          { coeff: k, vars: v1 },
+          { coeff: k * c2, vars: v2 }
+        ]);
+        return {
+          type: 'alg', letters: [v1, v2], hint: 'Жақшаны ашыңыз',
+          key: `distA2_${k}_${op}`, html: `$${expr}$`,
+          ansLatex: `$${ans}$`, ansNorm: normalizeAlgExpr(ans)
+        };
+      }
+    }
+
+    if (lvl === 'B') {
+      // №660 дәл үлгісі: 1,9(a + 2), 3(a - 1,7), -2(x - 0,9), -3(1,6 + y)
+      const v = pick(varPool);
+      if (Math.random() > 0.5) {
+        const k = sign * pick([1.9, 1.3, 2.5, 1.5, 0.4, 0.5]);
+        const c = randInt(2, 6);
+        const isSub = Math.random() > 0.5;
+        const op = isSub ? '-' : '+';
+        const c2 = isSub ? -c : c;
+        const expr = `${fmtDec(k)}(${v} ${op} ${c})`;
+        const ans = formatTermsToLatex([
+          { coeff: k, vars: v },
+          { coeff: Math.round(k * c2 * 100) / 100, vars: '' }
+        ]);
+        return {
+          type: 'alg', letters: [v], hint: 'Жақшаны ашыңыз',
+          key: `distB1_${k}_${v}_${c2}`, html: `$${expr}$`,
+          ansLatex: `$${ans}$`, ansNorm: normalizeAlgExpr(ans)
+        };
+      } else {
+        const k = sign * pick([2, 3, 4, 5]);
+        const d = pick([0.9, 1.6, 1.7, 2.4, 3.5]);
+        const isSub = Math.random() > 0.5;
+        const op = isSub ? '-' : '+';
+        if (Math.random() > 0.5) {
+          const d2 = isSub ? -d : d;
+          const expr = `${k}(${v} ${op} ${fmtDec(d)})`;
+          const ans = formatTermsToLatex([
+            { coeff: k, vars: v },
+            { coeff: Math.round(k * d2 * 100) / 100, vars: '' }
+          ]);
+          return {
+            type: 'alg', letters: [v], hint: 'Жақшаны ашыңыз',
+            key: `distB2_${k}_${v}_${d2}`, html: `$${expr}$`,
+            ansLatex: `$${ans}$`, ansNorm: normalizeAlgExpr(ans)
+          };
+        } else {
+          const vCoeff = isSub ? -1 : 1;
+          const expr = `${k}(${fmtDec(d)} ${op} ${v})`;
+          const ans = formatTermsToLatex([
+            { coeff: Math.round(k * d * 100) / 100, vars: '' },
+            { coeff: k * vCoeff, vars: v }
+          ]);
+          return {
+            type: 'alg', letters: [v], hint: 'Жақшаны ашыңыз',
+            key: `distB3_${k}_${d}_${vCoeff}_${v}`, html: `$${expr}$`,
+            ansLatex: `$${ans}$`, ansNorm: normalizeAlgExpr(ans)
+          };
+        }
+      }
+    }
+
+    // C деңгейі: 3 қосылғышы бар жақша немесе коэффициенті бар айнымалылар: -3(2a - 4b + 5)
+    const k = sign * randInt(2, 5);
+    const c1 = randInt(2, 4);
+    const c2 = randInt(2, 5);
+    const c3 = randInt(1, 6);
+    const s2 = Math.random() > 0.5 ? -1 : 1;
+    const s3 = Math.random() > 0.5 ? -1 : 1;
+    const expr = `${k}(${c1}a ${s2 === -1 ? '-' : '+'} ${c2}b ${s3 === -1 ? '-' : '+'} ${c3})`;
+    const ans = formatTermsToLatex([
+      { coeff: k * c1, vars: 'a' },
+      { coeff: k * s2 * c2, vars: 'b' },
+      { coeff: k * s3 * c3, vars: '' }
+    ]);
+    return {
+      type: 'alg', letters: ['a', 'b'], hint: 'Жақшаны ашыңыз',
+      key: `distC_${k}_${c1}_${s2 * c2}_${s3 * c3}`, html: `$${expr}$`,
+      ansLatex: `$${ans}$`, ansNorm: normalizeAlgExpr(ans)
+    };
+  }
+
+  function createTaskForTab(tabNum, lvl) {
+    switch (tabNum) {
+      case 1: return genCoeffFindTask(lvl);
+      case 2: return genPlusNegBracketTask(lvl);
+      case 3: return genSignBracketTask(lvl);
+      case 4:
+      case 5:
+      case 6:
+      case 7:
+      case 8:
+      case 9: return genSimplifyCoeffTask(tabNum, lvl);
+      case 10: return genDistributiveTask(false, lvl);
+      case 11: return genDistributiveTask(true, lvl);
+      default: return genCoeffFindTask(lvl);
+    }
+  }
+
+  let activeData = {};
+
+  function generateTab(tabNum) {
+    const activeLvls = Array.from(document.querySelectorAll(`#lvlChips_${tabNum} .chip-btn.active`))
+      .map(b => b.dataset.lvl);
+    const count = parseInt(document.querySelector(`#cntChips_${tabNum} .chip-btn.active`).dataset.cnt, 10);
+
+    const container = document.getElementById(`containerTab${tabNum}`);
+    container.innerHTML = '';
+    document.getElementById(`resultBox_${tabNum}`).style.display = 'none';
+
+    const key = `tab${tabNum}`;
+    activeData[key] = [];
+    const usedKeys = new Set();
+
+    // 12-таб үшін барлық 11 санатты араластырып, циклмен тең үлестіреміз
+    const catOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].sort(() => 0.5 - Math.random());
+
+    let guard = 0;
+    while (activeData[key].length < count && guard < 1500) {
+      guard++;
+      const idxNow = activeData[key].length;
+      const lvl = activeLvls[idxNow % activeLvls.length];
+      const sourceTab = (tabNum === 12) ? catOrder[idxNow % catOrder.length] : tabNum;
+      const item = createTaskForTab(sourceTab, lvl);
+      item.lvl = lvl;
+      if (!usedKeys.has(item.key)) {
+        usedKeys.add(item.key);
+        activeData[key].push(item);
+      }
+    }
+
+    activeData[key].sort(() => 0.5 - Math.random());
+
+    activeData[key].forEach((t, idx) => {
+      const cardKey = `${key}_${idx}`;
+      inputModes[cardKey] = 'single';
+
+      const card = document.createElement('div');
+      card.className = 'task-card';
+      card.id = `card_${cardKey}`;
+
+      if (t.type === 'num') {
+        const switchHtml = t.hasFracSwitch
+          ? `<button type="button" class="mode-switch-btn" id="modeBtn_${cardKey}" title="Бөлшек түрінде енгізуге ауысу" onclick="toggleAnswerMode('${cardKey}')">1½ Бөлшек</button>`
+          : '';
+
+        const fracBuilderHtml = t.hasFracSwitch
+          ? `<div class="frac-builder" id="fracWrap_${cardKey}" style="display:none;">
+               <input type="text" inputmode="numeric" class="frac-whole" id="whole_${cardKey}" placeholder="бүтін" title="Бүтін бөлігі (болмаса бос қалдырыңыз)">
+               <div class="frac-stack">
+                 <input type="text" inputmode="numeric" class="frac-part" id="num_${cardKey}" placeholder="алымы" title="Алымы">
+                 <div class="frac-bar"></div>
+                 <input type="text" inputmode="numeric" class="frac-part" id="den_${cardKey}" placeholder="бөлімі" title="Бөлімі">
+               </div>
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="task-expr">
+            <span class="level-tag lvl-${t.lvl.toLowerCase()}">${t.lvl}</span>
+            <span class="expr-text">${t.html}</span>
+            <span class="task-hint-tag">${t.hint}</span>
+          </div>
+          <div class="answer-zone">
+            <div class="answer-row">
+              ${switchHtml}
+              <button type="button" class="sign-toggle-btn" title="Таңбаны өзгерту (±)" onclick="toggleCardSign('${cardKey}')">±</button>
+              <div id="singleWrap_${cardKey}" style="display:inline-flex;">
+                <input type="text" class="task-input" id="inp_${cardKey}" placeholder="Коэффициент">
+              </div>
+              ${fracBuilderHtml}
+            </div>
+          </div>
+        `;
+      } else {
+        // Алгебралық өрнек енгізу карточкасы + әріптер көмекші батырмалары
+        const tokens = [...(t.letters || []), '+', '-'];
+        const keysHtml = tokens.map(tok =>
+          `<button type="button" class="alg-key-btn" onclick="insertAlgToken('${cardKey}', '${tok}')">${tok}</button>`
+        ).join('');
+
+        card.innerHTML = `
+          <div class="task-expr">
+            <span class="level-tag lvl-${t.lvl.toLowerCase()}">${t.lvl}</span>
+            <span class="expr-text">${t.html}</span>
+            <span class="task-hint-tag">${t.hint}</span>
+          </div>
+          <div class="answer-zone">
+            <div class="answer-row">
+              <input type="text" class="task-input alg-input" id="inp_${cardKey}" placeholder="Мысалы: a+b-c" autocomplete="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <div class="alg-keys">${keysHtml}</div>
+          </div>
+        `;
+      }
+
+      container.appendChild(card);
+    });
+
+    renderMath(container);
+  }
+
+  // Сандық парсер
+  function parseUserSingleInput(rawStr) {
+    let s = rawStr.trim().replace(/,/g, '.').replace(/\s+/g, ' ');
+    if (!s) return null;
+
+    const mixedMatch = s.match(/^([+-]?\d+)\s+(\d+)\/(\d+)$/);
+    if (mixedMatch) {
+      const whole = parseInt(mixedMatch[1], 10);
+      const num = parseInt(mixedMatch[2], 10);
+      const den = parseInt(mixedMatch[3], 10);
+      if (den === 0) return null;
+      const sign = whole < 0 || mixedMatch[1].startsWith('-') ? -1 : 1;
+      return sign * (Math.abs(whole) + num / den);
+    }
+
+    const fracMatch = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+    if (fracMatch) {
+      const num = parseInt(fracMatch[1], 10);
+      const den = parseInt(fracMatch[2], 10);
+      if (den === 0) return null;
+      return num / den;
+    }
+
+    const cleanNum = s.replace(/\s+/g, '');
+    if (/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(cleanNum)) {
+      const val = parseFloat(cleanNum);
+      return isNaN(val) ? null : val;
+    }
+
+    return null;
+  }
+
+  function parseUserNumAnswer(cardKey) {
+    const mode = inputModes[cardKey] || 'single';
+    if (mode === 'single') {
+      const inp = document.getElementById(`inp_${cardKey}`);
+      const raw = inp.value.trim();
+      const val = parseUserSingleInput(raw);
+      return {
+        val,
+        display: raw === '' ? 'Бос' : raw.replace('.', ','),
+        elements: [inp]
+      };
+    } else {
+      const wInp = document.getElementById(`whole_${cardKey}`);
+      const nInp = document.getElementById(`num_${cardKey}`);
+      const dInp = document.getElementById(`den_${cardKey}`);
+
+      const wStr = wInp.value.trim();
+      const nStr = nInp.value.trim();
+      const dStr = dInp.value.trim();
+
+      if (wStr === '' && nStr === '' && dStr === '') {
+        return { val: null, display: 'Бос', elements: [wInp, nInp, dInp] };
+      }
+
+      const w = wStr === '' ? 0 : parseInt(wStr, 10);
+      const n = nStr === '' ? 0 : parseInt(nStr, 10);
+      const d = dStr === '' ? 1 : parseInt(dStr, 10);
+
+      if (isNaN(w) || isNaN(n) || isNaN(d) || d === 0) {
+        return { val: null, display: 'Қате формат', elements: [wInp, nInp, dInp] };
+      }
+
+      const isNeg = w < 0 || wStr.startsWith('-') || n < 0 || nStr.startsWith('-');
+      const absVal = Math.abs(w) + Math.abs(n) / Math.abs(d);
+      const val = isNeg ? -absVal : absVal;
+
+      let latexDisp = '';
+      if (nStr === '' && dStr === '') {
+        latexDisp = `$${w}$`;
+      } else {
+        const signStr = isNeg ? '-' : '';
+        const wPart = wStr !== '' && Math.abs(w) > 0 ? `${Math.abs(w)}` : '';
+        latexDisp = `$${signStr}${wPart}\\frac{${Math.abs(n)}}{${Math.abs(d)}}$`;
+      }
+
+      return { val, display: latexDisp, elements: [wInp, nInp, dInp] };
+    }
+  }
+
+  function checkTab(tabNum) {
+    const key = `tab${tabNum}`;
+    const list = activeData[key];
+    if (!list) return;
+
+    let score = 0;
+    const errors = [];
+
+    list.forEach((t, idx) => {
+      const cardKey = `${key}_${idx}`;
+      const card = document.getElementById(`card_${cardKey}`);
+      card.classList.remove('card-ok', 'card-err');
+
+      if (t.type === 'num') {
+        const parsed = parseUserNumAnswer(cardKey);
+        parsed.elements.forEach(el => el.classList.remove('inp-ok', 'inp-err'));
+        const targetVal = fracToFloat(t.ans);
+
+        if (parsed.val !== null && Math.abs(parsed.val - targetVal) < 1e-5) {
+          score++;
+          card.classList.add('card-ok');
+          parsed.elements.forEach(el => el.classList.add('inp-ok'));
+        } else {
+          card.classList.add('card-err');
+          parsed.elements.forEach(el => el.classList.add('inp-err'));
+          errors.push({
+            expr: `${t.html} <small style="color:#64748b;">(${t.hint})</small>`,
+            user: parsed.display,
+            correct: `$${fracToLatex(t.ans, t.preferDecimal)}$`
+          });
+        }
+      } else {
+        const inp = document.getElementById(`inp_${cardKey}`);
+        inp.classList.remove('inp-ok', 'inp-err');
+        const raw = inp.value.trim();
+        const userNorm = normalizeAlgExpr(raw);
+
+        if (userNorm !== '' && userNorm === t.ansNorm) {
+          score++;
+          card.classList.add('card-ok');
+          inp.classList.add('inp-ok');
+        } else {
+          card.classList.add('card-err');
+          inp.classList.add('inp-err');
+          errors.push({
+            expr: `${t.html} <small style="color:#64748b;">(${t.hint})</small>`,
+            user: raw === '' ? 'Бос' : raw,
+            correct: t.ansLatex
+          });
+        }
+      }
+    });
+
+    playSound(score === list.length ? 'success' : 'error');
+
+    const box = document.getElementById(`resultBox_${tabNum}`);
+    const scoreEl = document.getElementById(`scoreText_${tabNum}`);
+    const wrapEl = document.getElementById(`errorWrap_${tabNum}`);
+
+    box.style.display = 'block';
+    scoreEl.style.color = (score === list.length) ? '#059669' : '#1e293b';
+    scoreEl.innerHTML = (score === list.length)
+      ? `Керемет! 🌟 Нәтиже: ${score} / ${list.length}`
+      : `Нәтиже: ${score} / ${list.length}`;
+
+    if (errors.length > 0) {
+      const rows = errors.map(e => `
+        <tr>
+          <td style="text-align:left;">${e.expr}</td>
+          <td style="color:#dc2626; font-weight:bold;">${e.user}</td>
+          <td style="color:#059669; font-weight:bold; font-size:1.08rem;">${e.correct}</td>
+        </tr>
+      `).join('');
+
+      wrapEl.innerHTML = `
+        <p style="font-weight:bold; margin-bottom:8px; text-align:center;">Қателерді талдау:</p>
+        <table class="error-table">
+          <thead>
+            <tr>
+              <th>Есеп</th>
+              <th>Жауабың</th>
+              <th>Дұрыс жауап</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    } else {
+      wrapEl.innerHTML = '';
+    }
+
+    renderMath(box);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    for (let i = 1; i <= 12; i++) {
+      buildTrainerUI(i);
+      generateTab(i);
+    }
+    renderMath(document.body);
+  });
+</script>
+
+</body>
+</html>
